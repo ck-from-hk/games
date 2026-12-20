@@ -17,8 +17,11 @@ folder so more games can be added later.
 
 ## Sai Kung Racing layout
 
-- `sai-kung-racing/index.html` — the whole game (Three.js, embedded music
-  and base textures). Works on its own; phones need nothing else.
+- `sai-kung-racing/index.html` — small loader. The game itself is one
+  self-contained HTML file (Three.js, embedded music and base textures),
+  stored split in `sai-kung-racing/parts/part-00.txt` … `part-07.txt`
+  because of upload size limits; the loader fetches the parts, joins them
+  byte-for-byte and runs the game. Phones need nothing else.
 - `sai-kung-racing/assets/desktop/*.jpg` — fine 2048 textures for desktop
   mode only. They are fetched lazily when desktop mode is switched on
   (default on for non-touch wide screens, off on phones) and are never
