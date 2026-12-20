@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games</title>
+<style>
+  :root{color-scheme:light dark}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+  main{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:2.2rem;margin:0 0 8px;letter-spacing:.02em}
+  p.sub{color:#94a3b8;margin:0 0 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  a.card{display:block;text-decoration:none;color:inherit;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:22px;transition:border-color .15s,transform .15s}
+  a.card:hover{border-color:#f97316;transform:translateY(-2px)}
+  .card h2{margin:0 0 8px;font-size:1.25rem}
+  .card p{margin:0;color:#cbd5e1;line-height:1.55;font-size:.95rem}
+  .tag{display:inline-block;margin-top:14px;font-size:.78rem;color:#fdba74;border:1px solid #9a3412;border-radius:999px;padding:2px 10px}
+  footer{margin-top:40px;color:#64748b;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Games</h1>
+  <p class="sub">瀏覽器遊戲 · Browser games</p>
+  <div class="grid">
+    <a class="card" href="sai-kung-racing/">
+      <h2>西貢賽車 Sai Kung Racing</h2>
+      <p>Forza 風格西貢地圖賽車：右軚、左上右落、經典中國車（無徽章），繁／簡／英介面。海傍、大網仔路、萬宜路至東壩、西沙路。</p>
+      <span class="tag">v0.1.0</span>
+    </a>
+  </div>
+  <footer>More games may be added here.</footer>
+</main>
+</body>
+</html>
