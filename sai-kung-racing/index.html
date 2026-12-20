@@ -24,7 +24,7 @@
   let done = 0;
   try {
     await Promise.all(Array.from({length: N}, async (_, i) => {
-      const r = await fetch('parts/part-' + String(i).padStart(2, '0') + '.txt?v=011');
+      const r = await fetch('parts/part-' + String(i).padStart(2, '0') + '.txt?v=012');
       if (!r.ok) throw new Error('part ' + i + ': HTTP ' + r.status);
       parts[i] = await r.text();
       document.getElementById('fill').style.width = (++done / N * 100) + '%';

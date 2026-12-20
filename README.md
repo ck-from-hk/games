@@ -5,7 +5,7 @@ Browser games by ck-from-hk. Play: https://ck-from-hk.github.io/games/
 ## Games
 
 - **Sai Kung Racing** (`sai-kung-racing/`) — Forza-style web racing game set
-  in Sai Kung, Hong Kong. Version 0.1.1. Homage to classic Chinese cars (no
+  in Sai Kung, Hong Kong. Version 0.1.2. Homage to classic Chinese cars (no
   badges), all right-hand drive, left-hand traffic, TC / EN / SC interface.
   Two cars, seven events, one Sai Kung map: waterfront, Hiram's Highway,
   Tai Mong Tsai Road, Man Yee Road to the High Island Reservoir East Dam,
