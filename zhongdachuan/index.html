@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通鑑三國．仲達傳 v0.6</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;text-align:center;padding:24px}.bar{width:min(320px,80vw);height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin:16px auto 0}.bar i{display:block;height:100%;width:0;background:#f97316;transition:width .2s}</style>
+</head><body><div><div id="msg">載入通鑑三國．仲達傳 v0.6…</div><div class="bar"><i id="fill"></i></div></div>
+<script>
+(async()=>{const N=16,parts=new Array(N);let done=0;try{
+await Promise.all(Array.from({length:N},async(_,i)=>{const r=await fetch('parts/part-'+String(i).padStart(2,'0')+'.txt?v=06');if(!r.ok)throw new Error('part '+i+': HTTP '+r.status);parts[i]=await r.text();document.getElementById('fill').style.width=(++done/N*100)+'%';}));
+document.open();document.write(parts.join(''));document.close();
+}catch(e){document.getElementById('msg').textContent='載入失敗：'+e.message;}})();
+</script></body></html>
