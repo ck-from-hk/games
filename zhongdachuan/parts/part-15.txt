@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id),cv=$("cv");let ctx=cv.getContext("2d");c
 const W=1366,H=768;
 function fit(){const vw=window.visualViewport?visualViewport.width:innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight;const s=Math.min(vw/W,vh/H);$("stage").style.transform=`scale(${s})`}
 addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,60));if(window.visualViewport)visualViewport.addEventListener("resize",fit);fit();
-addEventListener("error",e=>{try{const t=document.getElementById("toast");if(t){t.textContent="發生錯誤："+(e.message||"未知")+"（可重新整理或讀檔）";t.style.display="block";clearTimeout(t._errT);t._errT=setTimeout(()=>t.style.display="none",6000)}}catch(_){}});
+addEventListener("error",e=>{try{const m=String(e.message||"");if(/^Script error\.?$/.test(m.trim())||(!e.filename&&!e.lineno)||/MAXIMUM_HIGHLIGHT_COUNT|ResizeObserver loop/.test(m))return;const t=document.getElementById("toast");if(t){t.textContent="發生錯誤："+(e.message||"未知")+"（可重新整理或讀檔）";t.style.display="block";clearTimeout(t._errT);t._errT=setTimeout(()=>t.style.display="none",6000)}}catch(_){}});
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* 宣紙肌理快取（128x128 無縫紙纖與微墨點，僅首幀生成一次，供各場景低透明度疊加） */
 let _paperPat=null;
@@ -3296,7 +3296,7 @@ function animateMove(u,tx,ty,done){
 /* sfxMoveStep/sfxMove/sfxAttackStart/sfxAttackHit/sfxStrategy/sfxRetreat/sfxTreasure/sfxBanner 已由聲效 v2 取代（見上方音效段）。 */
 
 /* ===== 狀態與存檔 ===== */
-const BUILD_META={version:"0.6",saveVer:5}; /* 版本小字，唔作品牌宣傳 */
+const BUILD_META={version:"0.61",saveVer:5}; /* 版本小字，唔作品牌宣傳 */
 let G={ver:5,visited:[],deploySel:{},screen:"title",stage:1,line:"main",cleared:0,clearedStages:[],zhaoCleared:0,zhaoClearedStages:[],gold:800,grain:1200,flags:{},levels:{},items:{},warehouse:[],training:{shi:0,zhao:0},route:"史實",lang:"baihua",pendingBuff:null,shopStage:0,choiceFirstDone:{},crossStageFx:{},zhaoEval:{},promotions:{},stageSnap:null};
 /* R9存檔快照設計：首次入出陣（抉擇/跨關效果已入帳、軍需/轉職/戰鬥消耗未發生）影快照
    {stage,gold,grain,items,warehouse,promotions}；戰敗/投降回復快照再回出陣，可再買軍需。
