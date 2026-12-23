@@ -6169,7 +6169,7 @@ ${L("勝利","勝局")}：${esc(objText(stage))}（${stage.turns} 回合）<br>
  return _l.length?"<br>抉擇效果："+esc(_l.join("、")):""})()}<br>
 <span style='align-self:center'>軍需（每關一次${polDiscount(stage)?"，政折扣"+Math.round(polDiscount(stage)*100)+"%":""}）：</span><button onclick='shopBuy("grain")'>飽食鼓舞 糧${supplyPrice("grain",stage)}</button>
 <button onclick='shopBuy("arms")'>購置軍械 金${supplyPrice("arms",stage)}</button>
-<button onclick='showPromotePanel(ALL_STAGES.find(x=>x.n===G.stage))'>轉職整備（永久·可重轉）</button></div>
+<button onclick='showPromotePanel(ALL_STAGES.find(x=>x.n===G.stage))'>轉職整備</button></div>
 ${chapterIndex(stage)>=1?`<div class='small' style='text-align:left;line-height:2'>出戰人士（第二章起可選，上限 ${stage.allies.length} 人，主將必出，已選 ${deployList(stage).length}）：<br>${deployCandidates(stage).map(n=>`<button class='shopBtn' style='text-align:left${deployList(stage).includes(n)?";outline:3px solid #b5452f":";opacity:.62"}' onclick='toggleDeploy(${stage.n},"${esc(n)}")'>${deployList(stage).includes(n)?"✓":"○"} ${esc(n)}（${esc(troopLabel(n,stage))}）${n===stage.allies[0]?" 主將":""}</button>`).join(" ")}</div>`:""}
 <div class='row'><button onclick='this.disabled=true;startBattle(${stage.n})'>出陣</button>
 <button onclick='showStageList()'>選關</button><button onclick='showSavePanel(()=>showPrep(ALL_STAGES.find(x=>x.n===G.stage)))'>存檔</button></div>`}
