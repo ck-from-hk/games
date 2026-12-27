@@ -6,36 +6,113 @@
 <title>西貢賽車 Sai Kung Racing</title>
 <style>
   body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f172a;color:#e2e8f0;
-       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px}
+       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px;box-sizing:border-box}
   .bar{width:min(320px,80vw);height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin:16px auto 0}
   .bar i{display:block;height:100%;width:0;background:#f97316;transition:width .2s}
+  #sub{margin-top:10px;color:#94a3b8;font-size:.9rem;white-space:pre-line}
+  #retry{display:none;margin-top:16px;padding:10px 22px;border:0;border-radius:99px;background:#f97316;color:#fff;font-size:1rem;cursor:pointer}
 </style>
 </head>
 <body>
 <div>
   <div id="msg">載入西貢賽車… Loading Sai Kung Racing…</div>
   <div class="bar"><i id="fill"></i></div>
+  <div id="sub"></div>
+  <button id="retry" type="button">↻ 重試 Retry</button>
 </div>
 <script>
-// The game is a single self-contained HTML file, stored in parts/ because of
-// upload size limits. Fetch the parts, join them byte-for-byte and run it.
-(async () => {
-  const N = 8, parts = new Array(N);
-  let done = 0;
-  try {
-    await Promise.all(Array.from({length: N}, async (_, i) => {
-      const r = await fetch('parts/part-' + String(i).padStart(2, '0') + '.txt?v=013');
-      if (!r.ok) throw new Error('part ' + i + ': HTTP ' + r.status);
-      parts[i] = await r.text();
-      document.getElementById('fill').style.width = (++done / N * 100) + '%';
-    }));
-    const html = parts.join('');
-    document.open();
-    document.write(html);
-    document.close();
-  } catch (e) {
-    document.getElementById('msg').textContent = '載入失敗 Loading failed: ' + e.message;
+(function () {
+  "use strict";
+  // Loader for the 0.2.0 build (4 cars).
+  // The game is one self-contained HTML file stored in parts/ because of
+  // upload size limits (same convention as v0.1.3: parts/part-NN.txt).
+  // Parts are fetched, joined byte-for-byte, SHA-256 checked, then run.
+  var N = 9, VERSION = "020", EXPECTED_BYTES = 7713750;
+  var EXPECTED_SHA256 = "19b39f3f457ca026db77f7d38296b9ab56cc9e56f8f8d50b5c1e98e10d6796fe";
+  var msgEl = document.getElementById("msg"),
+      subEl = document.getElementById("sub"),
+      fillEl = document.getElementById("fill"),
+      retryEl = document.getElementById("retry");
+  function fail(text) {
+    msgEl.textContent = "載入失敗 Loading failed";
+    subEl.textContent = text;
+    retryEl.style.display = "inline-block";
   }
+  retryEl.addEventListener("click", function () { location.reload(); });
+  if (location.protocol === "file:") {
+    // fetch() of local part files is blocked under file:// in most browsers.
+    fail("本機 file:// 開唔到分件版：請成個 folder 放上網站／用本機 HTTP server 開，\n" +
+         "或者直接開單檔版 the single-file build。\n" +
+         "The split package cannot load over file:// — serve the whole folder over HTTP,\n" +
+         "or open the single-file build instead.");
+    return;
+  }
+  function partName(i) { return "parts/part-" + String(i).padStart(2, "0") + ".txt"; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function fetchPart(i) {
+    var lastErr = null;
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      try {
+        var r = await fetch(partName(i) + "?v=" + VERSION);
+        if (!r.ok) throw new Error(partName(i) + ": HTTP " + r.status);
+        return await r.text();
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 3) await sleep(600 * attempt);
+      }
+    }
+    throw new Error(partName(i) + " 載入失敗（試咗 3 次）failed after 3 attempts: " +
+                    (lastErr && lastErr.message ? lastErr.message : lastErr));
+  }
+  (async function () {
+    var parts = new Array(N), done = 0;
+    try {
+      await Promise.all(Array.from({ length: N }, async function (_, i) {
+        parts[i] = await fetchPart(i);
+        done++;
+        fillEl.style.width = (done / N * 100) + "%";
+        subEl.textContent = done + " / " + N;
+      }));
+      var html = parts.join("");
+      var bytes = new TextEncoder().encode(html);
+      if (bytes.length !== EXPECTED_BYTES) {
+        throw new Error("檔案大小唔符 size mismatch: " + bytes.length + " ≠ " + EXPECTED_BYTES +
+                        "（可能有 part 損壞或 cache 混檔 a part may be corrupt or stale-cached）");
+      }
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        var digest = await crypto.subtle.digest("SHA-256", bytes);
+        var hex = Array.from(new Uint8Array(digest)).map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+        if (hex !== EXPECTED_SHA256) {
+          throw new Error("SHA-256 唔符 checksum mismatch（part 損壞或 cache 混檔 corrupt part or stale cache）");
+        }
+      }
+      // Belt-and-braces copy of the v0.1.3 guards (single file restored them in Round K): browser-injected
+      // scripts (e.g. Firefox iOS) can raise muted / duplicate-variable /
+      // highlight errors that are not game code. A listener registered in
+      // this loader does not survive document.open()/write() (VM-verified),
+      // so inject the guard into the reassembled page instead; it registers
+      // before the game's error boundary and stops only injected errors.
+      // Parts themselves are untouched and SHA-checked above; genuine game
+      // errors still reach the game's error box.
+      var guard = "<scr" + "ipt>window.addEventListener('error',function(ev){" +
+        "var msg=(ev&&ev.message)||'';" +
+        "var foreign=!ev.filename||ev.filename.indexOf(location.origin)!==0;" +
+        "if((msg==='Script error.'&&!ev.filename&&!ev.error)||" +
+        "/MAXIMUM_HIGHLIGHT_COUNT/.test(msg)||" +
+        "(/duplicate variable|already been declared/i.test(msg)&&foreign)){" +
+        "console.warn('ignored browser-injected script error:',msg);" +
+        "ev.stopImmediatePropagation();ev.preventDefault();}},true);</scr" + "ipt>";
+      var headEnd = html.indexOf("</head>");
+      if (headEnd >= 0) html = html.slice(0, headEnd) + guard + html.slice(headEnd);
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (e) {
+      fail(e && e.message ? e.message : String(e));
+    }
+  })();
 })();
 </script>
 </body>

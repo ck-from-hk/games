@@ -5,11 +5,12 @@ Browser games by ck-from-hk. Play: https://ck-from-hk.github.io/games/
 ## Games
 
 - **Sai Kung Racing** (`sai-kung-racing/`) — Forza-style web racing game set
-  in Sai Kung, Hong Kong. Version 0.1.3. Homage to classic Chinese cars (no
+  in Sai Kung, Hong Kong. Version 0.2.0. Homage to classic Chinese cars (no
   badges), all right-hand drive, left-hand traffic, TC / EN / SC interface.
-  Two cars, seven events, one Sai Kung map: waterfront, Hiram's Highway,
-  Tai Mong Tsai Road, Man Yee Road to the High Island Reservoir East Dam,
-  Sai Sha Road.
+  Four cars (Hongqi-style limo, Beijing-style jeep, Santana-style sedan,
+  Xiali-style compact), 15 events (EV0–EV14), one big Sai Kung map:
+  Hiram's Highway, Clear Water Bay Road to Silverstrand, Sai Sha Road to
+  Wu Kai Sha, Tai Mong Tsai Road, Man Yee Road, Tseung Kwan O town grid.
   Play: https://ck-from-hk.github.io/games/sai-kung-racing/
 
 Root `index.html` is the games listing page; each game lives in its own
@@ -19,7 +20,7 @@ folder so more games can be added later.
 
 - `sai-kung-racing/index.html` — small loader. The game itself is one
   self-contained HTML file (Three.js, embedded music and base textures),
-  stored split in `sai-kung-racing/parts/part-00.txt` … `part-07.txt`
+  stored split in `sai-kung-racing/parts/part-00.txt` … `part-08.txt`
   because of upload size limits; the loader fetches the parts, joins them
   byte-for-byte and runs the game. Phones need nothing else.
 - `sai-kung-racing/assets/desktop/*.jpg` — fine 2048 textures for desktop
