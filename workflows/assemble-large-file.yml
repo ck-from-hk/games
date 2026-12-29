@@ -1,0 +1,136 @@
+# Assemble a large single file from base64(gzip) chunks.
+#
+# How it is used:
+#   1. Muse pushes chunk files to .assemble/zhongdachuan/part-000.b64,
+#      part-001.b64, ... (plain text, each well under the connector limit).
+#   2. Muse pushes .assemble/zhongdachuan/manifest.json LAST.
+#      That push triggers this workflow.
+#   3. The runner concatenates the chunks, base64-decodes, gunzips,
+#      verifies size + SHA-256 against the manifest, writes the complete
+#      zhongdachuan/index.html, deletes the chunks, and commits.
+#
+# Safety:
+#   - The target path is hard-coded below; the manifest cannot redirect
+#     the output anywhere else.
+#   - If size or SHA-256 does not match, the job fails and nothing is
+#     committed; the chunks stay in the repo for inspection.
+#   - Commits made with GITHUB_TOKEN do not trigger other workflows,
+#     and the commit message also carries [skip ci], so this workflow
+#     cannot retrigger itself when it deletes the chunks.
+
+name: Assemble zhongdachuan index.html
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".assemble/zhongdachuan/manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assemble-zhongdachuan
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Assemble, verify and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SLOT=".assemble/zhongdachuan"
+          MANIFEST="$SLOT/manifest.json"
+          TARGET="zhongdachuan/index.html"
+
+          if [ ! -f "$MANIFEST" ]; then
+            echo "::error::Manifest $MANIFEST not found; nothing to assemble."
+            exit 1
+          fi
+
+          # Read and validate the manifest. The target is NOT taken from
+          # the manifest; it is fixed above.
+          eval "$(python3 - "$MANIFEST" <<'PY'
+          import json, re, shlex, sys
+
+          with open(sys.argv[1], encoding="utf-8") as f:
+              m = json.load(f)
+
+          sha = m.get("sha256", "")
+          size = m.get("size", 0)
+          parts = m.get("parts", 0)
+          message = m.get("message", "Update zhongdachuan/index.html")
+
+          if not re.fullmatch(r"[0-9a-f]{64}", sha):
+              sys.exit("manifest sha256 is missing or malformed")
+          if not isinstance(size, int) or not (0 < size <= 50_000_000):
+              sys.exit("manifest size is missing or out of range")
+          if not isinstance(parts, int) or not (1 <= parts <= 64):
+              sys.exit("manifest parts is missing or out of range")
+          if not isinstance(message, str) or not message.strip():
+              message = "Update zhongdachuan/index.html"
+          message = " ".join(message.split())[:100]
+
+          print(f"EXPECTED_SHA={shlex.quote(sha)}")
+          print(f"EXPECTED_SIZE={size}")
+          print(f"PART_COUNT={parts}")
+          print(f"COMMIT_MESSAGE={shlex.quote(message)}")
+          PY
+          )"
+
+          # Every expected chunk must exist, and there must be no extras.
+          found="$(find "$SLOT" -maxdepth 1 -name 'part-*.b64' | wc -l)"
+          if [ "$found" -ne "$PART_COUNT" ]; then
+            echo "::error::Expected $PART_COUNT chunks, found $found."
+            exit 1
+          fi
+          for i in $(seq 0 $((PART_COUNT - 1))); do
+            part="$(printf '%s/part-%03d.b64' "$SLOT" "$i")"
+            if [ ! -s "$part" ]; then
+              echo "::error::Chunk $part is missing or empty."
+              exit 1
+            fi
+          done
+
+          # Concatenate in order, decode, decompress.
+          tmp="$(mktemp)"
+          for i in $(seq 0 $((PART_COUNT - 1))); do
+            printf '%s/part-%03d.b64\n' "$SLOT" "$i"
+          done | xargs cat | base64 -d | gzip -d > "$tmp"
+
+          actual_size="$(stat -c %s "$tmp")"
+          if [ "$actual_size" -ne "$EXPECTED_SIZE" ]; then
+            echo "::error::Size mismatch: expected $EXPECTED_SIZE, got $actual_size."
+            exit 1
+          fi
+          echo "$EXPECTED_SHA  $tmp" | sha256sum -c -
+
+          mkdir -p "$(dirname "$TARGET")"
+          cp "$tmp" "$TARGET"
+          rm -f "$tmp"
+
+          # Stage the assembled file and remove the chunks in one commit.
+          git rm -r --quiet "$SLOT"
+          git add "$TARGET"
+          if git diff --cached --quiet; then
+            echo "Nothing changed; no commit needed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$COMMIT_MESSAGE (assembled from chunks, sha256 ${EXPECTED_SHA:0:12}) [skip ci]"
+          git push origin HEAD:main
+
+          echo "Assembled $TARGET ($EXPECTED_SIZE bytes, sha256 $EXPECTED_SHA)."
