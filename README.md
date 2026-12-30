@@ -13,7 +13,7 @@ Browser games by ck-from-hk. Play: https://ck-from-hk.github.io/games/
   Wu Kai Sha, Tai Mong Tsai Road, Man Yee Road, Tseung Kwan O town grid.
   Play: https://ck-from-hk.github.io/games/sai-kung-racing/
 - **通鑑三國．仲達傳** (`zhongdachuan/`) — 以司馬懿一生為主軸的傳記式
-  回合制戰棋遊戲，現行版本 v0.66.3，100 關（主線 58＋「晉王司馬昭」線
+  回合制戰棋遊戲，現行版本 v0.70，100 關（主線 58＋「晉王司馬昭」線
   21＋「魏臣司馬孚」線 21，主線全通解鎖司馬孚線），74 名人物、18 種
   兵種、24 種策略，白話／文言可切換。完整遊戲內嵌於一個約 19 MB 的
   HTML 檔，線上版同為完整單檔，下載該檔即可離線遊玩；建議橫向遊玩，
@@ -50,7 +50,7 @@ deep water past the orange buoys pushes the car back.
 ## Zhongdachuan layout and large-file updates
 
 - `zhongdachuan/index.html` — the complete game as one self-contained
-  HTML file (about 19 MB, v0.66.3). No loader and no external resources;
+  HTML file (about 19 MB, v0.70). No loader and no external resources;
   the same file plays online and offline.
 - `zhongdachuan/README.md` — full introduction, story lines, systems and
   version history.
